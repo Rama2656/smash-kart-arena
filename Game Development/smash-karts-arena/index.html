@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smash Kart Arena 3D</title>
+  <link rel="stylesheet" href="./styles/main.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Floating 3D-projected bot/player nameplates -->
+    <div id="nameplates-layer"></div>
+
+    <!-- Active Match HUD -->
+    <div id="hud" class="hidden">
+      <!-- Top Bar -->
+      <div class="hud-top">
+        <div class="hud-stats-card">
+          <div class="stat-pill">
+            <span class="stat-label">KILLS</span>
+            <span id="hud-kills" class="stat-value">0</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">DEATHS</span>
+            <span id="hud-deaths" class="stat-value">0</span>
+          </div>
+          <div class="stat-pill rank-pill">
+            <span class="stat-label">RANK</span>
+            <span id="hud-rank" class="stat-value">#1</span>
+          </div>
+        </div>
+
+        <div class="hud-timer-card">
+          <span class="timer-label">TIME</span>
+          <span id="hud-timer" class="timer-value">03:00</span>
+        </div>
+
+        <div class="hud-top-right">
+          <button id="mute-btn" class="icon-btn" title="Toggle Audio (M)">🔊</button>
+          <div id="kill-feed" class="kill-feed"></div>
+        </div>
+      </div>
+
+      <!-- Center Alerts (Pickup / Elimination / Respawn) -->
+      <div id="center-banner" class="center-banner hidden"></div>
+      <div id="respawn-overlay" class="respawn-overlay hidden">
+        <div class="respawn-box">
+          <div class="respawn-title">WRECKED!</div>
+          <div id="respawn-killer" class="respawn-sub">Respawning...</div>
+        </div>
+      </div>
+
+      <!-- Bottom HUD -->
+      <div class="hud-bottom">
+        <!-- Minimap Radar -->
+        <div class="minimap-wrap">
+          <canvas id="minimap-canvas" width="168" height="168"></canvas>
+          <div class="minimap-label">ARENA RADAR</div>
+        </div>
+
+        <!-- Center Health, Speed, Drift & Weapon -->
+        <div class="hud-center-console">
+          <div id="weapon-slot" class="weapon-slot empty">
+            <div id="weapon-icon" class="weapon-icon">?</div>
+            <div class="weapon-meta">
+              <div id="weapon-name" class="weapon-name">NO WEAPON</div>
+              <div id="weapon-hint" class="weapon-hint">Grab a glowing Mystery Box!</div>
+            </div>
+          </div>
+
+          <div class="bars-row">
+            <div class="bar-group">
+              <div class="bar-header">
+                <span>ARMOR</span>
+                <span id="hp-text">100</span>
+              </div>
+              <div class="bar-track">
+                <div id="hp-fill" class="bar-fill hp-fill"></div>
+              </div>
+            </div>
+
+            <div class="bar-group">
+              <div class="bar-header">
+                <span>DRIFT BOOST</span>
+                <span id="speed-text">0 km/h</span>
+              </div>
+              <div class="bar-track">
+                <div id="drift-fill" class="bar-fill drift-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="shield-timer-bar" class="shield-badge hidden">
+            🛡️ SHIELD ACTIVE <span id="shield-time">6.0s</span>
+          </div>
+        </div>
+
+        <!-- Compact Controls Legend -->
+        <div class="controls-card">
+          <div><kbd>W A S D</kbd> Drive &amp; Steer</div>
+          <div><kbd>SHIFT</kbd> Drift + Mini-Boost</div>
+          <div><kbd>SPACE</kbd> / <kbd>LMB</kbd> Fire Weapon</div>
+          <div><kbd>C</kbd> / <kbd>RMB</kbd> Look Behind</div>
+          <div><kbd>M</kbd> Mute Audio</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Start Menu Overlay -->
+    <div id="start-screen" class="modal-overlay">
+      <div class="modal-card start-card">
+        <div class="game-badge">ARCADE 3D KART COMBAT</div>
+        <h1 class="game-title">SMASH KART<br /><span>ARENA</span></h1>
+        <p class="game-subtitle">
+          Drift around sunlit ramps, snatch glowing Mystery Boxes, and blast 5 rival AI karts in a 3-minute battle royale!
+        </p>
+
+        <div class="weapon-preview-grid">
+          <div class="wp-chip">🚀 Homing Rocket</div>
+          <div class="wp-chip">🔫 Triple Machine Gun</div>
+          <div class="wp-chip">💣 Spiky Mine</div>
+          <div class="wp-chip">🛡️ Shield Bubble</div>
+        </div>
+
+        <div class="name-input-row">
+          <label for="player-name-input">RACER CALLSIGN</label>
+          <input id="player-name-input" type="text" maxlength="14" value="AceDriver" />
+        </div>
+
+        <button id="start-btn" class="primary-btn">ENTER ARENA</button>
+      </div>
+    </div>
+
+    <!-- End-of-Match Podium Overlay -->
+    <div id="podium-screen" class="modal-overlay hidden">
+      <div class="modal-card podium-card">
+        <div class="game-badge">TIME'S UP!</div>
+        <h2 id="podium-headline" class="podium-headline">MATCH RESULTS</h2>
+
+        <div id="podium-top3" class="podium-stage"></div>
+        <div id="leaderboard-list" class="leaderboard-list"></div>
+
+        <button id="play-again-btn" class="primary-btn">PLAY AGAIN</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
